@@ -1,0 +1,24 @@
+name: ci
+on:
+  push:
+    branches: [stage]
+  pull_request:
+  merge_group:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "checks ran for ${{ github.event_name }}"; cat a.txt
+  ci-summary:
+    if: always()
+    needs: [checks]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          case " $RESULTS " in *" failure "*|*" cancelled "*) exit 1 ;; esac
